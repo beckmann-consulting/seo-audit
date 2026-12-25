@@ -117,6 +117,18 @@ body { font-family: -apple-system, 'Segoe UI', sans-serif; font-size: 14px; colo
   .tech-grid { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
+/* ---- Result page: no horizontal scrollbar on narrow screens (ultimate-61). The total score stands above the
+   module scores, these in two columns whatever their rows on wide screens, the tabs wrap, and a long address or
+   domain breaks (wrap-long: the text beside an icon or a badge, which would not shrink below its longest word). ---- */
+@media (max-width: 640px) {
+  .score-overview { grid-template-columns: minmax(0, 1fr) !important; }
+  .score-modules { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .score-modules-row { display: contents !important; }
+  .result-tabs { flex-wrap: wrap; }
+  .audit-app { overflow-wrap: break-word; }
+  .wrap-long { min-width: 0; }
+}
+
 /* ---- Keyboard focus for the form fields (ultimate-41, Codex review of 8a236e0713): the fields' inline style
    set outline: none and nothing replaced it ---- */
 input:focus-visible, textarea:focus-visible, select:focus-visible {

@@ -56,7 +56,7 @@ export function StatusBanner({ variant, title, children, onDismiss }: StatusBann
       <span aria-hidden="true" style={{ fontSize: 16, lineHeight: 1.4, flexShrink: 0 }}>
         {ICON[variant]}
       </span>
-      <div style={{ flex: 1, fontSize: 13, lineHeight: 1.5 }}>
+      <div className="wrap-long" style={{ flex: 1, fontSize: 13, lineHeight: 1.5 }}>
         <div style={{ fontWeight: 600, marginBottom: children ? 4 : 0 }}>{title}</div>
         {children && <div style={{ fontWeight: 400 }}>{children}</div>}
       </div>
