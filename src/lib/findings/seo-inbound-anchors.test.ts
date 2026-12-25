@@ -62,6 +62,21 @@ describe('inbound anchors (ultimate-41, point 14)', () => {
     expect(run(pages, four).codes).toEqual([]);
   });
 
+  // ultimate-61: the list entries were built once, so the German description carried English ones
+  it('the list entries stand in the language of their description', () => {
+    const sources = Array.from({ length: 6 }, (_, i) => `${B}/p${i}`);
+    const pages = [start, target, ...sources.map(u => seoPage({ url: u, depth: 1 }))];
+    const uniform = run(pages, [...sources.map(u => ({ url: u, html: shell('', '<a href="/webdesign">Webdesign</a>') })), ...others]).findings[0];
+    expect(uniform.description_de).toBe(`Links aus dem Inhalt vieler Seiten tragen fast alle denselben Text: ${B}/webdesign ("webdesign" von 6 von 6 Seiten).`);
+    expect(uniform.description_en).toBe(`Links from the content of many pages nearly all carry the same text: ${B}/webdesign ("webdesign" from 6 of 6 pages).`);
+    expect(uniform.affectedUrl).toBe(`${B}/webdesign`);
+    // a link without any text shows as "" in both languages
+    const empty = run(pages, sources.map(u => ({ url: u, html: shell('', '<a href="/webdesign"></a>') }))).findings[0];
+    expect(empty.code).toBe('seo.inbound-anchors-generic');
+    expect(empty.description_de).toBe(`Alle internen Links auf diese Seiten tragen Texte wie „mehr“ oder „hier“ oder keinen Text: ${B}/webdesign ("").`);
+    expect(empty.description_en).toBe(`Every internal link to these pages says "more", "here" or nothing: ${B}/webdesign ("").`);
+  });
+
   it('a template link in the content on 40 % or more of the pages counts like navigation (no uniform finding)', () => {
     const all = Array.from({ length: 10 }, (_, i) => ({ url: `${B}/t${i}`, html: shell('', '<a href="/webdesign">Webdesign ansehen</a>') }));
     const pages = [start, target, ...all.map(a => seoPage({ url: a.url, depth: 1 }))];

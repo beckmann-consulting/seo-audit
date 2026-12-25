@@ -524,7 +524,7 @@ export default function AuditApp() {
   }) : [];
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: '1rem 1.5rem', fontFamily: 'system-ui, -apple-system, sans-serif', fontSize: 14, color: 'var(--text)' }}>
+    <div className="audit-app" style={{ maxWidth: 1100, margin: '0 auto', padding: '1rem 1.5rem', fontFamily: 'system-ui, -apple-system, sans-serif', fontSize: 14, color: 'var(--text)' }}>
 
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
@@ -937,7 +937,7 @@ export default function AuditApp() {
               is still populated by the audit route for the public widget. */}
 
           {/* Score overview */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 16, marginBottom: '1.5rem' }}>
+          <div className="score-overview" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 16, marginBottom: '1.5rem' }}>
             {/* Total score */}
             <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '16px 20px', textAlign: 'center', minWidth: 110 }}>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
@@ -953,12 +953,13 @@ export default function AuditApp() {
             {(() => {
               const layout = moduleGridLayout(result.moduleScores.length);
               return (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="score-modules" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {layout.rows.map((row, rowIdx) => {
                     const isShortAndCentered = layout.centerLast && rowIdx === layout.rows.length - 1;
                     return (
                       <div
                         key={rowIdx}
+                        className="score-modules-row"
                         style={{
                           display: 'grid',
                           gridTemplateColumns: `repeat(${row.length}, minmax(80px, 1fr))`,
@@ -1091,7 +1092,7 @@ export default function AuditApp() {
               ? `Bing (${bingIssueCount})`
               : 'Bing';
             return (
-              <div style={{ display: 'flex', gap: 4, marginBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+              <div className="result-tabs" style={{ display: 'flex', gap: 4, marginBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
                 {(['findings', 'pages', 'tech', 'gsc', 'bing', 'prompt'] as const).map(tab => (
                   <button key={tab} onClick={() => setActiveTab(tab)} style={{
                     padding: '8px 14px', fontSize: 13, border: 'none', background: 'none', cursor: 'pointer',
@@ -2082,7 +2083,7 @@ function DiffView({ diff, isDE, t, onClose }: {
           : { critical: 'Critical', important: 'Important', recommended: 'Recommended', optional: 'Optional' }[f.priority]
         }
       </span>
-      <span style={{ flex: 1, fontSize: 12, color: 'var(--text)' }}>{isDE ? f.title_de : f.title_en}</span>
+      <span className="wrap-long" style={{ flex: 1, fontSize: 12, color: 'var(--text)' }}>{isDE ? f.title_de : f.title_en}</span>
       <span style={{ fontSize: 10, color: 'var(--text-faint)', textTransform: 'uppercase' }}>{f.module}</span>
     </div>
   );

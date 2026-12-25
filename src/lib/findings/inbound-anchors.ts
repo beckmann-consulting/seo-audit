@@ -110,6 +110,10 @@ export function buildAnchorGraph(rawPages: { url: string; html: string }[], caps
   return { targets, complete: true, linksRead, pairs };
 }
 
+// one entry of a finding's list, in both languages
+interface ListEntry { de: string; en: string }
+const bothLanguages = (text: string): ListEntry => ({ de: text, en: text });
+
 const STOP = new Set([...EXCLUSIVE.keys(), 'in', 'an', 'am', 'die', 'so', 'de', 'la', 'en', 'es', 'un', 'is']);
 const meaningful = (s: string) => normaliseAnchor(s).split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 4 && !STOP.has(w));
 
@@ -127,9 +131,9 @@ export function generateInboundAnchorFindings(pages: PageSEOData[], rawPages: { 
     return [];
   }
   const start = pages.find(p => p.depth === 0) ?? pages[0];
-  const generic: string[] = [];
-  const offTopic: string[] = [];
-  const uniform: string[] = [];
+  const generic: ListEntry[] = [];
+  const offTopic: ListEntry[] = [];
+  const uniform: ListEntry[] = [];
   let judged = 0;
   for (const p of pages) {
     if (p === start) continue;
@@ -137,11 +141,11 @@ export function generateInboundAnchorFindings(pages: PageSEOData[], rawPages: { 
     if (!t || t.sources.size < MIN_INLINKS) continue;
     judged++;
     const keys = [...t.anchors.keys()];
-    if (keys.every(k => !k || GENERIC_ANCHOR_TEXTS.has(k))) generic.push(`${p.url} (${keys.map(k => `"${k}"`).join(', ') || 'leer/empty'})`);
+    if (keys.every(k => !k || GENERIC_ANCHOR_TEXTS.has(k))) generic.push(bothLanguages(`${p.url} (${keys.map(k => `"${k}"`).join(', ')})`)); // a link without text shows as ""
     else {
       const topic = new Set([...meaningful(p.title ?? ''), ...(p.h1s ?? []).flatMap(h => meaningful(h))]);
       const anchorWords = new Set(keys.flatMap(k => meaningful(k)));
-      if (topic.size > 0 && ![...anchorWords].some(w => topic.has(w))) offTopic.push(`${p.url} (${[...t.anchors.values()].slice(0, 3).map(a => `"${a.display}"`).join(', ')})`);
+      if (topic.size > 0 && ![...anchorWords].some(w => topic.has(w))) offTopic.push(bothLanguages(`${p.url} (${[...t.anchors.values()].slice(0, 3).map(a => `"${a.display}"`).join(', ')})`));
     }
     const all = [...t.bodyAnchorOf.values()];
     const uses = new Map<string, number>();
@@ -152,14 +156,17 @@ export function generateInboundAnchorFindings(pages: PageSEOData[], rawPages: { 
       const tally = new Map<string, number>();
       for (const k of body) tally.set(k, (tally.get(k) ?? 0) + 1);
       const [top, n] = [...tally.entries()].sort((a, b) => b[1] - a[1])[0];
-      if (n / body.length >= UNIFORM_SHARE) uniform.push(`${p.url} ("${top}" from ${n} of ${body.length} pages)`);
+      if (n / body.length >= UNIFORM_SHARE) uniform.push({
+        de: `${p.url} ("${top}" von ${n} von ${body.length} Seiten)`,
+        en: `${p.url} ("${top}" from ${n} of ${body.length} pages)`,
+      });
     }
   }
   const sample = (xs: string[]) => xs.slice(0, 5).join('; ') + (xs.length > 5 ? ` (+${xs.length - 5})` : '');
   const findings: Finding[] = [];
-  const make = (code: string, xs: string[], title_de: string, title_en: string, d_de: string, d_en: string, r_de: string, r_en: string) => findings.push({
-    id: id(), code, priority: 'optional', module: 'seo', effort: 'low', impact: 'low', affectedUrl: xs[0].split(' ')[0],
-    title_de, title_en, description_de: `${d_de} ${sample(xs)}.`, description_en: `${d_en} ${sample(xs)}.`, recommendation_de: r_de, recommendation_en: r_en,
+  const make = (code: string, xs: ListEntry[], title_de: string, title_en: string, d_de: string, d_en: string, r_de: string, r_en: string) => findings.push({
+    id: id(), code, priority: 'optional', module: 'seo', effort: 'low', impact: 'low', affectedUrl: xs[0].en.split(' ')[0],
+    title_de, title_en, description_de: `${d_de} ${sample(xs.map(x => x.de))}.`, description_en: `${d_en} ${sample(xs.map(x => x.en))}.`, recommendation_de: r_de, recommendation_en: r_en,
   });
   if (generic.length) make('seo.inbound-anchors-generic', generic, `${generic.length} Seite(n) nur mit generischen eingehenden Ankern`, `${generic.length} page(s) with generic inbound anchors only`,
     'Alle internen Links auf diese Seiten tragen Texte wie „mehr“ oder „hier“ oder keinen Text:', 'Every internal link to these pages says "more", "here" or nothing:',
